@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>Vinay — Mobile</title>
+	<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+	<style>
+		/* mobile-only overrides */
+		body { font-size: 16px; -webkit-font-smoothing:antialiased; }
+		.mobile-header {
+			display:flex;
+			align-items:center;
+			justify-content:space-between;
+			padding:12px 14px;
+			background:var(--yellow);
+			position:sticky; top:0; z-index:1200;
+			box-shadow:0 2px 8px rgba(0,0,0,0.08);
+		}
+		.mobile-profile {
+			display:flex;
+			align-items:center;
+			gap:10px;
+		}
+		.mobile-profile img {
+			width:44px; height:44px; border-radius:50%;
+			object-fit:cover; border:2px solid var(--dark);
+			cursor:pointer;
+		}
+		.mobile-title { font-weight:700; font-size:16px; color:var(--dark); }
+
+		/* off-canvas nav */
+		.mobile-nav-backdrop {
+			position:fixed; inset:0; background:rgba(0,0,0,0.35);
+			opacity:0; pointer-events:none; transition:opacity .24s ease; z-index:1198;
+		}
+		.mobile-nav-backdrop.open { opacity:1; pointer-events:auto; }
+
+		.mobile-nav {
+			position:fixed; top:0; left:0; height:100vh; width:78%;
+			max-width:320px; transform:translateX(-110%);
+			background:var(--wrapper-bg); padding:18px;
+			box-shadow: 8px 0 24px rgba(0,0,0,0.12);
+			transition:transform .28s cubic-bezier(.2,.9,.3,1); z-index:1199;
+			display:flex; flex-direction:column; gap:12px;
+		}
+		.mobile-nav.open { transform:translateX(0); }
+
+		.mobile-nav .nav-link {
+			display:block; padding:12px 10px; border-radius:8px;
+			color:var(--dark); font-weight:700; background:transparent;
+		}
+		.mobile-nav .nav-link:active,
+		.mobile-nav .nav-link:focus { background: rgba(0,0,0,0.06); outline:none; }
+
+		/* smaller cards */
+		.card { background:var(--card-bg); border:1px solid var(--card-border); padding:12px; border-radius:10px; box-shadow:var(--card-shadow); color:var(--text); }
+
+		/* small hamburger next to profile (right side) */
+		.mobile-right-actions {
+			display:flex;
+			align-items:center;
+			gap:8px;
+		}
+		.mobile-nav-toggle {
+			background:transparent;
+			border:0;
+			font-size:22px;
+			padding:6px;
+			border-radius:8px;
+			cursor:pointer;
+			color:var(--dark);
+		}
+		.mobile-nav-toggle:active { transform: scale(0.98); }
+
+		/* ensure nav triggers only via profile click on mobile */
+		@media(min-width:901px) {
+			/* redirect to main site on wider screens */
+			.mobile-warning { display:block; padding:16px; text-align:center; }
+		}
+	</style>
+</head>
+<body>
+	<header class="mobile-header" role="banner">
+		<div class="mobile-profile">
+			<!-- profile image toggles nav -->
+			<img id="mobileProfileBtn" src="{{ url_for('static', filename='img/Copy.jpg') }}" alt="Open menu" />
+			<div>
+				<div class="mobile-title">VINAY BADNORIYA</div>
+				<div style="font-size:12px;color:var(--muted)">AI & ML • Data Scientist</div>
+			</div>
+		</div>
+
+		<div class="mobile-right-actions">
+			<!-- optional: notification / other actions could go here -->
+			<button id="mobileNavToggle" class="mobile-nav-toggle" aria-expanded="false" aria-label="Open menu">☰</button>
+		</div>
+	</header>
+
+	<!-- backdrop + off-canvas nav -->
+	<div id="mobileNavBackdrop" class="mobile-nav-backdrop" aria-hidden="true"></div>
+
+	<nav id="mobileNav" class="mobile-nav" aria-hidden="true" aria-label="Mobile navigation">
+		<!-- theme selector moved inside nav (so it's part of menu) -->
+		<div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+			<label for="mobileNavTheme" style="font-weight:700; font-size:13px; color:var(--muted);">Theme</label>
+			<select id="mobileNavTheme" style="padding:6px;border-radius:6px;background:var(--white);border:1px solid rgba(0,0,0,0.08);">
+				<option value="light">Light</option>
+				<option value="dark">Dark</option>
+				<option value="blue">Blue</option>
+				<option value="purple">Purple</option>
+				<option value="green">Green</option>
+			</select>
+		</div>
+		<a class="nav-link" href="#home">Home</a>
+		<a class="nav-link" href="#about">About Me</a>
+		<a class="nav-link" href="#resume">Resume</a>
+		<a class="nav-link" href="#portfolio">Portfolio</a>
+		<a class="nav-link" href="#github">GitHub</a>
+		<a class="nav-link" href="#testimonials">Testimonials</a>
+		<a class="nav-link" href="#contact">Contact</a>
+		<hr/>
+		<!-- small profile area inside nav -->
+		<div style="margin-top:auto; font-size:13px; color:var(--muted)">
+			<p style="margin:6px 0 2px 0; font-weight:700">VINAY BADNORIYA</p>
+			<p style="margin:0 0 8px 0">AI &amp; ML • Data Scientist</p>
+			<a href="mailto:vvinaybadnoriya@gmail.com" style="color:var(--text); font-weight:600">Contact →</a>
+		</div>
+	</nav>
+
+	<main class="mobile-main" id="main">
+		<section id="home" class="mobile-hero section">
+			<h2 style="margin:0 0 6px 0">HI THERE!</h2>
+			<p style="margin:0 0 8px 0; font-weight:700">I'M VINAY — AI &amp; ML Student</p>
+			<img src="{{ url_for('static', filename='img/IMG_3823.JPG') }}" alt="Vinay" />
+			<p style="color:var(--muted)">Computer Science undergraduate with a specialization in AI & ML. Proficient in Python, SQL, R, and practical ML workflows.</p>
+			<a class="button primary" href="#about" style="display:inline-block;margin-top:8px;">More About Me</a>
+		</section>
+
+		<section id="portfolio" class="section">
+			<h3 style="margin:0 0 10px 0">Portfolio</h3>
+			<div class="card">
+				<h4 style="margin:0 0 6px 0">Smart AI Desktop Assistant</h4>
+				<p style="margin:0;color:var(--muted)">Python · Voice Control · Automation</p>
+			</div>
+		</section>
+
+		<section id="contact" class="section">
+			<h3 style="margin:0 0 10px 0">Contact</h3>
+			<div class="card">
+				<p style="margin:0"><strong>Email:</strong> vvinaybadnoriya@gmail.com</p>
+				<p style="margin:6px 0 0 0"><strong>Location:</strong> Gurugram, India</p>
+			</div>
+		</section>
+	</main>
+
+	<script>
+		// Mobile nav toggle only via profile image click (and new right-side toggle)
+		(function() {
+			const profileBtn = document.getElementById('mobileProfileBtn');
+			const nav = document.getElementById('mobileNav');
+			const backdrop = document.getElementById('mobileNavBackdrop');
+			const navToggle = document.getElementById('mobileNavToggle');
+			const navTheme = document.getElementById('mobileNavTheme');
+
+			if (!profileBtn || !nav || !backdrop) return;
+
+			function openNav() {
+				nav.classList.add('open');
+				backdrop.classList.add('open');
+				nav.setAttribute('aria-hidden','false');
+				backdrop.setAttribute('aria-hidden','false');
+				profileBtn.setAttribute('aria-pressed','true');
+				if (navToggle) navToggle.setAttribute('aria-expanded','true');
+			}
+			function closeNav() {
+				nav.classList.remove('open');
+				backdrop.classList.remove('open');
+				nav.setAttribute('aria-hidden','true');
+				backdrop.setAttribute('aria-hidden','true');
+				profileBtn.setAttribute('aria-pressed','false');
+				if (navToggle) navToggle.setAttribute('aria-expanded','false');
+			}
+			profileBtn.addEventListener('click', (e) => {
+				e.stopPropagation();
+				const opened = nav.classList.contains('open');
+				if (opened) closeNav(); else openNav();
+			});
+			// also allow the right-side toggle to open/close nav
+			if (navToggle) {
+				navToggle.addEventListener('click', (e) => {
+					e.stopPropagation();
+					const opened = nav.classList.contains('open');
+					if (opened) closeNav(); else openNav();
+				});
+			}
+
+			// close on backdrop click or outside tap
+			backdrop.addEventListener('click', closeNav);
+			document.addEventListener('click', (e) => {
+				if (!nav.classList.contains('open')) return;
+				if (!nav.contains(e.target) && e.target !== profileBtn && e.target !== navToggle) closeNav();
+			}, { capture:true });
+			// close on link click
+			nav.querySelectorAll('.nav-link').forEach(a => {
+				a.addEventListener('click', () => setTimeout(closeNav, 100));
+			});
+			// esc key closes
+			document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeNav(); });
+
+			// theme control now inside nav
+			if (navTheme) {
+				navTheme.value = localStorage.getItem('site-theme') || 'light';
+				navTheme.addEventListener('change', (e) => {
+					localStorage.setItem('site-theme', e.target.value);
+					const THEME_CLASSES = ['light-theme','dark-theme','blue-theme','purple-theme','green-theme'];
+					THEME_CLASSES.forEach(c => document.documentElement.classList.remove(c));
+					if (e.target.value !== 'light') document.documentElement.classList.add(e.target.value + '-theme');
+				});
+			}
+		})();
+	</script>
+</body>
+</html>

@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Vinay – AI/ML Portfolio</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+    <!-- New minimal styles for resume dropdown / buttons -->
+    <style>
+        /* resume control */
+        .download-grid {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .resume-card {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            background: rgba(0,0,0,0.03);
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .resume-dropdown {
+            -webkit-appearance: none;
+            appearance: none;
+            padding: 8px 36px 8px 12px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            background: white url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="7"><path fill="%23888" d="M6 7L0 0h12z"/></svg>') no-repeat right 10px center;
+            background-size: 12px;
+            font-weight: 600;
+        }
+        .download-actions { display:flex; gap:8px; }
+        .resume-label { font-size:0.95rem; color:#333; min-width:200px; }
+        .sr-only { position:absolute !important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0; }
+
+        /* Updated styles for resume list */
+        /* compact resume list */
+        .download-grid { display:flex; flex-direction:column; gap:12px; margin-top:8px; }
+        .resume-list { display:flex; flex-direction:column; gap:8px; width:100%; max-width:640px; }
+        .resume-item {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            padding:10px 12px;
+            border-radius:8px;
+            background: rgba(0,0,0,0.03);
+            border: 1px solid rgba(0,0,0,0.06);
+        }
+        .resume-name { font-weight:600; color:#222; }
+        .view-button {
+            text-decoration:none;
+            padding:8px 12px;
+            border-radius:6px;
+            font-weight:700;
+            border:0;
+            cursor:pointer;
+            background:#2574ff;
+            color:#fff;
+            box-shadow:0 1px 0 rgba(0,0,0,0.06);
+        }
+        .view-button.secondary { background:#6c757d; }
+        @media (max-width:560px) {
+            .resume-item { flex-direction:column; align-items:flex-start; gap:8px; }
+            .view-button { width:100%; text-align:center; }
+        }
+
+        /* Resume auto-scroll */
+        .resume-scroll {
+            overflow: hidden;
+            max-height: 360px; /* adjust visible height as needed */
+            position: relative;
+        }
+        .resume-scroll-track {
+            display: block;
+            will-change: transform;
+        }
+        /* Pause on hover for accessibility */
+        .resume-scroll:hover .resume-scroll-track {
+            animation-play-state: paused !important;
+        }
+        /* small-content: no animation */
+        .resume-scroll-track.no-scroll { transform: none !important; }
+
+        /* Resume cards horizontal scroll */
+        .resume-cards-scroll {
+            overflow: hidden;
+            width: 100%;
+            position: relative;
+        }
+        .resume-cards-track {
+            display: flex;
+            gap: 16px;
+            will-change: transform;
+        }
+        .resume-card-item {
+            flex: 0 0 320px;
+            padding: 20px;
+            background: rgba(0,0,0,0.03);
+            border: 1px solid rgba(0,0,0,0.06);
+            border-radius: 8px;
+            min-height: 200px;
+        }
+        .resume-card-item h3 { margin-top: 0; }
+        /* Pause on hover */
+        .resume-cards-scroll:hover .resume-cards-track {
+            animation-play-state: paused !important;
+        }
+        .resume-cards-track.no-scroll { transform: none !important; }
+
+        /* AI Background Animation */
+        .ai-background-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f4a 50%, #0f1428 100%);
+            overflow: hidden;
+        }
+        .ai-background-layer svg {
+            width: 100%;
+            height: 100%;
+            filter: blur(0.5px);
+        }
+        @keyframes flowLine {
+            0% { stroke-dashoffset: 100; opacity: 0.1; }
+            50% { opacity: 0.4; }
+            100% { stroke-dashoffset: -100; opacity: 0.1; }
+        }
+        @keyframes floatNode {
+            0%, 100% { transform: translate(0, 0); }
+            33% { transform: translate(15px, -10px); }
+            66% { transform: translate(-10px, 15px); }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { r: 3; opacity: 0.6; }
+            50% { r: 5; opacity: 0.2; }
+        }
+        @keyframes driftParticle {
+            0% { transform: translate(0, 0); opacity: 0.3; }
+            100% { transform: translate(30px, -50px); opacity: 0; }
+        }
+
+        /* Image Carousel / Slider */
+        .image-carousel-section {
+            padding: 40px 20px;
+            background: rgba(0, 0, 0, 0.02);
+        }
+        .image-carousel-container {
+            overflow: hidden;
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        .image-carousel-track {
+            display: flex;
+            gap: 12px;
+            transition: transform 0.6s ease-in-out;
+            will-change: transform;
+        }
+        .carousel-slide {
+            flex: 0 0 100%;
+            min-width: 100%;
+            height: 300px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+        }
+        .carousel-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        /* Carousel controls */
+        .carousel-nav {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 10;
+        }
+        .carousel-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+        .carousel-dot.active {
+            background: #00ffff;
+            transform: scale(1.3);
+            box-shadow: 0 0 8px #00ffff;
+        }
+        .carousel-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            background: rgba(0, 0, 0, 0.4);
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            border-radius: 4px;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+        .carousel-arrow:hover {
+            background: rgba(0, 0, 0, 0.7);
+        }
+        .carousel-arrow.prev {
+            left: 10px;
+        }
+        .carousel-arrow.next {
+            right: 10px;
+        }
+        @media (max-width: 768px) {
+            .carousel-slide {
+                height: 200px;
+            }
+            .carousel-arrow {
+                width: 35px;
+                height: 35px;
+                font-size: 16px;
+            }
+        }
+
+        /* Portfolio cards horizontal scroll */
+        .portfolio-cards-scroll {
+            overflow: hidden;
+            width: 100%;
+            position: relative;
+        }
+        .portfolio-cards-track {
+            display: flex;
+            gap: 16px;
+            will-change: transform;
+        }
+        .portfolio-card {
+            flex: 0 0 300px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            min-height: 220px;
+        }
+        /* Pause on hover */
+        .portfolio-cards-scroll:hover .portfolio-cards-track {
+            animation-play-state: paused !important;
+        }
+        .portfolio-cards-track.no-scroll { transform: none !important; }
+
+        /* Mobile nav toggle (hamburger) + collapsible nav */
+        .nav-toggle {
+            display: none;
+            background: transparent;
+            border: 0;
+            font-size: 22px;
+            cursor: pointer;
+            padding: 8px;
+            color: var(--dark);
+        }
+
+        /* Small-screen nav: collapse by default and expand when .open */
+        @media (max-width: 900px) {
+            .top-nav {
+                display: block; /* allow height transitions */
+                max-height: 0;
+                overflow: hidden;
+                transition: max-height 360ms ease;
+                background: var(--wrapper-bg);
+                border-radius: 6px;
+            }
+            .top-nav.open {
+                max-height: 80vh; /* allow tall expansion but not full-screen */
+                box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            }
+            .top-nav .nav-link {
+                display: block;
+                padding: 12px 16px;
+                border-radius: 4px;
+                margin: 6px;
+                background: transparent;
+            }
+            .nav-toggle { display: inline-flex; align-items:center; justify-content:center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- AI Background Animation Layer -->
+    <div class="ai-background-layer" id="aiBackgroundLayer"></div>
+
+    <!-- Top Header Navigation -->
+    <header class="top-header">
+        <div class="header-container">
+            <div class="header-profile">
+                <img src="{{ url_for('static', filename='img/Copy.jpg') }}" alt="Profile" class="header-profile-img" />
+                <div class="header-info">
+                    <h1 class="header-name">VINAY BADNORIYA</h1>
+                    <p class="header-role">AI &amp; ML Engineer • Data Scientist</p>
+                </div>
+            </div>
+
+            <!-- mobile hamburger (visible on small screens) -->
+            <button id="navToggle" class="nav-toggle" aria-expanded="false" aria-label="Toggle navigation">☰</button>
+
+            <nav class="top-nav">
+                <a href="#home" class="nav-link active">Home</a>
+                <a href="#about" class="nav-link">About Me</a>
+                <a href="#resume" class="nav-link">Resume</a>
+                <a href="#portfolio" class="nav-link">Portfolio</a>
+                <a href="#github" class="nav-link">GitHub</a>
+                <a href="#testimonials" class="nav-link">Testimonials</a>
+                <a href="#contact" class="nav-link">Contact</a>
+            </nav>
+
+            <div class="header-theme">
+                <label for="themeSelect" class="theme-label">Theme:</label>
+                <select id="themeSelect" class="theme-dropdown">
+                    <option value="light">Light</option>
+                    <option value="dark">Dark</option>
+                    <option value="blue">Blue</option>
+                    <option value="purple">Purple</option>
+                    <option value="green">Green</option>
+                </select>
+            </div>
+        </div>
+    </header>
+
+<div class="page-wrapper">
+    <main class="content>
+
+        <!-- HERO / HOME -->
+        <section id="home" class="section hero">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <p class="hero-greeting">HI THERE!</p>
+                    <h2 class="hero-title">I'M <span>VINAY</span></h2>
+                    <p class="hero-subtitle">AI &amp; ML Student • Data Science Enthusiast</p>
+                    <p class="hero-description">
+                        Computer Science undergraduate with a specialization in Artificial Intelligence & Machine Learning, possessing hands-on 
+    experience in designing intelligent systems, building machine learning models, and automation real-world tasks, Proficient 
+    in Python, SQL, and R with a track record of delivering high-impact, user-friendly solution.   
+                    </p>
+                    <a href="#about" class="button primary">More About Me</a>
+                </div>
+
+                <div class="hero-image">
+                    <img src="{{ url_for('static', filename='img/IMG_3823.JPG') }}" alt="Vinay profile" />
+                </div>
+            </div>
+        </section>
+
+        <!-- IMAGE CAROUSEL -->
+        <section class="image-carousel-section">
+            <div class="image-carousel-container" id="carouselContainer">
+                <div class="image-carousel-track" id="carouselTrack">
+                    <div class="carousel-slide">
+                        <img src="{{ url_for('static', filename='img/123.jpg') }}" alt="carousel 1" />
+                    </div>
+                    <div class="carousel-slide">
+                        <img src="{{ url_for('static', filename='img/124.jpg') }}" alt="carousel 2" />
+                    </div>
+                    <div class="carousel-slide">
+                        <img src="{{ url_for('static', filename='img/125.jpg') }}" alt="carousel 3" />
+                    </div>
+                </div>
+                <!-- Navigation arrows -->
+                <button class="carousel-arrow prev" id="prevBtn" aria-label="Previous slide">❮</button>
+                <button class="carousel-arrow next" id="nextBtn" aria-label="Next slide">❯</button>
+                <!-- Dot indicators -->
+                <div class="carousel-nav" id="carouselNav"></div>
+            </div>
+        </section>
+
+        <!-- ABOUT ME -->
+        <section id="about" class="section about">
+            <header class="section-header">
+                <h2>ABOUT ME</h2>
+            </header>
+
+            <div class="about-grid">
+                <div class="about-summary">
+                    <h3>I'm Vinay Badnoriya</h3>
+                    <p class="about-role">B.Tech CSE (AI &amp; ML) | Data Science Enthusiast</p>
+                    <p>
+                        I’m Vinay Badnoriya, an AI & ML engineer passionate about transforming ideas into intelligent, real-world systems. Currently pursuing a B.Tech in CSE (Artificial Intelligence & Machine Learning), I specialize in building practical solutions that combine machine learning, deep learning, LLMs, and automation.
+
+Over the past few years, I’ve designed systems ranging from multi-agent travel planners and voice-controlled desktop assistants to ML workflows for image classification, NLP, and predictive analytics. My approach blends strong fundamentals with rapid prototyping—allowing me to turn complex problems into functional, user-friendly applications.
+                    </p>
+                    <p>
+                        I’m comfortable working across the full pipeline:
+data engineering → modeling → optimization → deployment,
+and I enjoy crafting clean, modular code with meaningful user experiences.
+
+I’m constantly experimenting with new technologies—vision models, LLM tools, agentic frameworks, and automation systems—to push what’s possible in AI-driven products.
+                    </p>
+                </div>
+
+                <div class="about-stats">
+                    <div class="stat-card">
+                        <span class="stat-value">15+</span>
+                        <span class="stat-label">Major Projects</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value">30+</span>
+                        <span class="stat-label">Mini Projects</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value">3+ mo</span>
+                        <span class="stat-label">Industry Internship</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value">10+</span>
+                        <span class="stat-label">Certifications</span>
+                    </div>
+                </div>
+
+                <div class="about-services">
+                    <h3>What I Do</h3>
+                    <div class="service">
+                        <h4>Machine Learning &amp; Data Science</h4>
+                        <p>
+                            End-to-end ML pipelines including data collection, preprocessing, 
+                            feature engineering, model training, and evaluation. Expertise in 
+                            supervised/unsupervised learning, classification, and prediction tasks.
+                        </p>
+                    </div>
+                    <div class="service">
+                        <h4>Computer Vision &amp; Deep Learning</h4>
+                        <p>
+                            Image classification, CNN design with Keras/TensorFlow, data augmentation, 
+                            and real-time prediction systems. Achieved 87% accuracy on cat/dog classification 
+                            with 25,000+ images.
+                        </p>
+                    </div>
+                    <div class="service">
+                        <h4>NLP &amp; Automation</h4>
+                        <p>
+                            Natural Language Processing using TF-IDF, tokenization, and ML models like 
+                            XGBoost and SVM. Built AI-powered desktop assistants and voice-controlled 
+                            automation systems reducing user effort by 70%.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RESUME -->
+        <section id="resume" class="section resume">
+            <header class="section-header">
+                <h2>RESUME</h2>
+            </header>
+
+            <div class="resume-cards-scroll" aria-hidden="false">
+                <div id="resumeCardsTrack" class="resume-cards-track">
+                    <!-- Education -->
+                    <div class="resume-card-item">
+                        <h3>Education</h3>
+                        <h4>B.Tech in Computer Science – AI &amp; ML</h4>
+                        <span class="resume-meta">K.R. Mangalam University, Gurugram · 2022 – 2026</span>
+                        <p style="font-size:0.9rem;">
+                            Specialization in Artificial Intelligence &amp; Machine Learning.
+                            CGPA: 7.05. Coursework includes Data Science with Python, Big Data Analytics,
+                            Deep Learning, and Statistics with Python.
+                        </p>
+                    </div>
+
+                    <!-- Certifications -->
+                    <div class="resume-card-item">
+                        <h3>Certifications</h3>
+                        <span class="resume-meta">IBM, Samatrix</span>
+                        <p style="font-size:0.9rem;">
+                            Python 101 for Data Science (IBM), Statistics Using Python (Samatrix), 
+                            Data Analysis with Python (IBM), Data Visualization with Python (IBM), 
+                            Big Data Engineer (IBM).
+                        </p>
+                    </div>
+
+                    <!-- Data Science & Analytics Intern -->
+                    <div class="resume-card-item">
+                        <h3>Experience</h3>
+                        <h4>Data Science &amp; Analytics Intern</h4>
+                        <span class="resume-meta">Zidio Development · May 2025 – Aug 2025</span>
+                        <p style="font-size:0.9rem;">
+                            Worked on data collection, cleaning, and exploratory data analysis (EDA) to generate 
+                            actionable insights. Assisted in building predictive ML models for business decision-making.
+                        </p>
+                    </div>
+
+                    <!-- Technical Skills -->
+                    <div class="resume-card-item">
+                        <h3>Technical Skills</h3>
+                        <p style="font-size:0.9rem;">
+                            <strong>Programming:</strong> Python, R, SQL<br/>
+                            <strong>Data Analysis &amp; ML:</strong> Pandas, NumPy, Scikit-learn, TensorFlow, Seaborn, Matplotlib<br/>
+                            <strong>Tools:</strong> Jupyter Notebook, VS Code, Google Colab, Power BI, Git, Flask
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PORTFOLIO -->
+        <section id="portfolio" class="section portfolio">
+            <header class="section-header">
+                <h2>PORTFOLIO</h2>
+                <p>Selected projects showcasing AI/ML, Data Science, and automation expertise.</p>
+            </header>
+
+            <div class="portfolio-cards-scroll" aria-hidden="false">
+                <div id="portfolioCardsTrack" class="portfolio-cards-track">
+                    <article class="portfolio-card">
+                        <h3>Smart AI Desktop Assistant</h3>
+                        <p class="portfolio-tag">Python · Voice Control · Automation</p>
+                        <p>
+                            Created a voice-controlled desktop assistant using Python and SpeechRecognition 
+                            to perform 10+ automation tasks, reducing user effort by 70%. Implemented secure 
+                            JSON-based login system and voice-trigger wakeup with OOP principles.
+                        </p>
+                    </article>
+
+                    <article class="portfolio-card">
+                        <h3>Cat &amp; Dog Image Classification (CNN)</h3>
+                        <p class="portfolio-tag">Deep Learning · Keras · Computer Vision</p>
+                        <p>
+                            Designed and trained a CNN using Keras on 25,000+ labeled images, achieving 87% 
+                            validation accuracy. Employed real-time data augmentation and dropout to reduce 
+                            overfitting by 40%, with user-friendly real-time prediction interface.
+                        </p>
+                    </article>
+
+                    <article class="portfolio-card">
+                        <h3>Fake News Detection (NLP)</h3>
+                        <p class="portfolio-tag">NLP · XGBoost · Flask Deployment</p>
+                        <p>
+                            Developed a Flask-deployable NLP application using XGBoost, SVM, and TF-IDF 
+                            vectorization on the LIAR dataset. Achieved 81% accuracy on 12,000+ preprocessed 
+                            samples with a user-friendly web interface for real-time predictions.
+                        </p>
+                    </article>
+
+                    <article class="portfolio-card">
+                        <h3>Data Science &amp; Analytics Projects</h3>
+                        <p class="portfolio-tag">EDA · ML Models · Pandas · NumPy</p>
+                        <p>
+                            Completed end-to-end data science projects involving data collection, cleaning, 
+                            exploratory data analysis (EDA), and building predictive ML models for business 
+                            decision-making using Pandas, NumPy, and Scikit-learn.
+                        </p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- GITHUB -->
+        <section id="github" class="section github">
+            <header class="section-header">
+                <h2>GITHUB REPOSITORIES</h2>
+                <p>Explore my open-source projects and code contributions on GitHub.</p>
+            </header>
+
+            <div class="github-grid">
+
+                <article class="github-card">
+                    <h3>Smart AI Desktop Assistant</h3>
+                    <p class="github-lang">Python</p>
+                    <p class="github-desc">
+                        A voice-controlled desktop assistant that can perform 10+ automation tasks including opening applications, sending messages/emails, playing music, and user authentication. Supports mobile control via a local Flask API.
+                    </p>
+                    <a href="https://github.com/Vinay1727/Smart-AI-Desktop-Assistant" target="_blank" class="button secondary">View on GitHub</a>
+                </article>
+
+                <article class="github-card">
+                    <h3>Fake Viral News Detection</h3>
+                    <p class="github-lang">Jupyter Notebook</p>
+                    <p class="github-desc">
+                        Identify fake political news using ML techniques. Implemented and compared multiple classification algorithms to predict news credibility using the LIAR dataset with 81% accuracy.
+                    </p>
+                    <a href="https://github.com/Vinay1727/Fake-Viral-News-Detection" target="_blank" class="button secondary">View on GitHub</a>
+                </article>
+
+                <article class="github-card">
+                    <h3>AI Autonomous Travel Planner</h3>
+                    <p class="github-lang">Python</p>
+                    <p class="github-desc">
+                        Multi-agent travel planner using LLMs for flights, hotels, attractions, and budget optimization. Generates human-friendly, explainable itineraries with intelligent planning capabilities.
+                    </p>
+                    <a href="https://github.com/Vinay1727/AI-autonomous-travel-planner" target="_blank" class="button secondary">View on GitHub</a>
+                </article>
+
+                <article class="github-card">
+                    <h3>Wine Quality Prediction</h3>
+                    <p class="github-lang">Python</p>
+                    <p class="github-desc">
+                        Predict wine quality from white and red wine datasets using ML. Merged and balanced datasets, applied feature engineering, and built classification models for quality assessment.
+                    </p>
+                    <a href="https://github.com/Vinay1727/Wine-Quality-Prediction" target="_blank" class="button secondary">View on GitHub</a>
+                </article>
+
+                <article class="github-card">
+                    <h3>Portfolio Website</h3>
+                    <p class="github-lang">HTML/CSS/JavaScript</p>
+                    <p class="github-desc">
+                        Personal portfolio website showcasing projects, skills, resume, and professional background. Built with modern web technologies and responsive design.
+                    </p>
+                    <a href="https://github.com/Vinay1727/Portfolio" target="_blank" class="button secondary">View on GitHub</a>
+                </article>
+
+                <article class="github-card">
+                    <h3>SPORTS_DUNIYA</h3>
+                    <p class="github-lang">Multiple</p>
+                    <p class="github-desc">
+                        A comprehensive sports coverage platform delivering in-depth analysis, predictions, and real-time updates for football, cricket, NBA, WNBA, and esports including game analytics.
+                    </p>
+                    <a href="https://github.com/Vinay1727/SPORTS_DUNIYA" target="_blank" class="button secondary">View on GitHub</a>
+                </article>
+
+            </div>
+
+            <div class="github-cta">
+                <p>Want to see all my projects? Visit my GitHub profile for more repositories and contributions.</p>
+                <a href="https://github.com/Vinay1727" target="_blank" class="button primary">View Full GitHub Profile</a>
+            </div>
+        </section>
+
+        <!-- TESTIMONIALS -->
+        <section id="testimonials" class="section testimonials">
+            <header class="section-header">
+                <h2>TESTIMONIALS & ACHIEVEMENTS</h2>
+            </header>
+
+            <div class="testimonials-grid">
+                <div class="testimonial-card">
+                    <p class="quote">
+                        “Vinay quickly understood our requirements and translated them into
+                        a working prototype with clean code and clear documentation.”
+                    </p>
+                    <p class="author">— Mentor, University Project</p>
+                </div>
+
+                <div class="testimonial-card">
+                    <p class="quote">
+                        "His ability to experiment with new AI tools and still keep the
+                        system stable and explainable is impressive."
+                    </p>
+                    <p class="author">— Internship Supervisor</p>
+                </div>
+
+                <!-- GitHub Stats Box -->
+                <div class="achievement-card github-stats-card">
+                    <div class="achievement-header">
+                        <h3 class="achievement-title">GitHub Stats</h3>
+                        <a href="https://github.com/Vinay1727" target="_blank" class="achievement-link">View Profile →</a>
+                    </div>
+                    <div class="github-stats-content">
+                        <div class="stat-box">
+                            <span class="stat-label">Total Repos</span>
+                            <span class="stat-value" id="totalRepos">--</span>
+                        </div>
+                        <div class="github-recent">
+                            <p class="progress-label">📌 Recent Project</p>
+                            <a id="recentProject" href="#" target="_blank" class="recent-project-link">
+                                Loading...
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LeetCode Badge -->
+                <div class="achievement-card leetcode-card">
+                    <div class="achievement-header">
+                        <h3 class="achievement-title">LeetCode</h3>
+                        <a href="https://leetcode.com/u/V17inay27" target="_blank" class="achievement-link">View Profile →</a>
+                    </div>
+                    <div id="leetcodeStats" class="leetcode-stats">
+                        <div class="stat-box">
+                            <span class="stat-label">Total Solved</span>
+                            <span class="stat-value" id="totalSolved">--</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">Easy</span>
+                            <span class="stat-value easy" id="easySolved">--</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">Medium</span>
+                            <span class="stat-value medium" id="mediumSolved">--</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">Hard</span>
+                            <span class="stat-value hard" id="hardSolved">--</span>
+                        </div>
+                    </div>
+                    <div class="daily-progress">
+                        <p class="progress-label">📅 Daily Progress Streak</p>
+                        <div class="progress-bar">
+                            <div id="progressBar" class="progress-fill" style="width: 0%"></div>
+                        </div>
+                        <p id="streakInfo" class="streak-info">Loading...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PORTFOLIO MARQUEE -->
+        <section id="portfolio-marquee" class="section portfolio-marquee-section">
+            <header class="section-header">
+                <h2>DRAWING</h2>
+            </header>
+            <div class="portfolio-marquee" aria-hidden="false" data-interval-ms="3000">
+                <div class="marquee-track" id="marqueeTrack">
+                    <div class="marquee-item"><img src="{{ url_for('static', filename='img/portfolioo-img-1.jpg') }}" alt="portfolio 1"/></div>
+                    <div class="marquee-item"><img src="{{ url_for('static', filename='img/portfolioo-img-2.jpg') }}" alt="portfolio 2"/></div>
+                    <div class="marquee-item"><img src="{{ url_for('static', filename='img/portfolioo-img-3.jpg') }}" alt="portfolio 3"/></div>
+                    <div class="marquee-item"><img src="{{ url_for('static', filename='img/portfolioo-img-4.jpg') }}" alt="portfolio 4"/></div>
+                    <div class="marquee-item"><img src="{{ url_for('static', filename='img/portfolioo-img-5.jpg') }}" alt="portfolio 5"/></div>
+                    <div class="marquee-item"><img src="{{ url_for('static', filename='img/portfolioo-img-6.jpg') }}" alt="portfolio 6"/></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT -->
+        <section id="contact" class="section contact">
+            <header class="section-header">
+                <h2>CONTACT</h2>
+                <p>Let us collaborate on something interesting.</p>
+            </header>
+
+            <div class="contact-grid">
+                <div class="contact-info">
+                    <p><strong>Email:</strong> vvinaybadnoriya@gmail.com</p>
+                    <p><strong>Location:</strong> Gurugram, India</p>
+                    <p><strong>LinkedIn:</strong> linkedin.com/in/viinay-badnoriiya</p>
+                    <p><strong>GitHub:</strong> github.com/Vinay1727</p>
+                </div>
+
+                <form class="contact-form" id="contactForm">
+                    <div class="form-row">
+                        <input type="text" id="name" name="name" placeholder="Your Name" required />
+                        <input type="email" id="email" name="email" placeholder="Your Email" required />
+                    </div>
+                    <input type="text" id="subject" name="subject" placeholder="Subject" class="full" required />
+                    <textarea rows="4" id="message" name="message" placeholder="Your Message" class="full" required></textarea>
+                    <button type="submit" class="button primary">Send Message</button>
+                    <div id="form-status"></div>
+                </form>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<script>
+    // Simple active link handling on scroll
+    const sections = document.querySelectorAll("section");
+    const navLinks = document.querySelectorAll(".nav-link");
+
+    window.addEventListener("scroll", () => {
+        let current = "";
+        sections.forEach(section => {
+            const top = section.offsetTop - 120;
+            if (pageYOffset >= top) current = section.getAttribute("id");
+        });
+        navLinks.forEach(a => {
+            a.classList.remove("active");
+            if (a.getAttribute("href") === "#" + current) {
+                a.classList.add("active");
+            }
+        });
+    });
+
+    // Contact form: redirect to Google Form instead of sending from site
+    document.getElementById("contactForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+        const googleFormUrl = "https://forms.gle/PY15yq5JVvo2TS5H9";
+        // Redirect in the same tab
+        window.location.href = googleFormUrl;
+    });
+
+    // If the user focuses or clicks the Name field, redirect immediately to the Google Form
+    const nameInput = document.getElementById("name");
+    if (nameInput) {
+        const googleFormUrl = "https://forms.gle/PY15yq5JVvo2TS5H9";
+        const redirectToForm = () => {
+            // small debounce to avoid double handlers
+            window.location.href = googleFormUrl;
+        };
+        nameInput.addEventListener('focus', redirectToForm);
+        nameInput.addEventListener('click', redirectToForm);
+        nameInput.addEventListener('input', () => {}); // keep input handler reserved if needed
+    }
+
+        // Theme selector: handle multiple themes (light, dark, blue, purple, green)
+        const themeSelect = document.getElementById('themeSelect');
+        const THEME_KEY = 'site-theme'; // values: 'light' | 'dark' | 'blue' | 'purple' | 'green'
+        const THEME_CLASSES = ['light-theme', 'dark-theme', 'blue-theme', 'purple-theme', 'green-theme'];
+
+        function applyTheme(theme) {
+            // Remove all theme classes
+            THEME_CLASSES.forEach(cls => document.documentElement.classList.remove(cls));
+            
+            // Add the new theme class (except for light, which is default)
+            if (theme !== 'light') {
+                document.documentElement.classList.add(theme + '-theme');
+            }
+            
+            // Update the dropdown value
+            if (themeSelect) {
+                themeSelect.value = theme;
+            }
+        }
+
+        // On load, read stored preference or use default
+        const stored = localStorage.getItem(THEME_KEY);
+        if (stored) {
+            applyTheme(stored);
+        } else {
+            // default: 'light'
+            applyTheme('light');
+        }
+
+        if (themeSelect) {
+            themeSelect.addEventListener('change', (e) => {
+                const theme = e.target.value;
+                localStorage.setItem(THEME_KEY, theme);
+                applyTheme(theme);
+            });
+        }
+
+    // LeetCode Stats Fetcher
+    const LEETCODE_USERNAME = 'V17inay27'; // LeetCode username
+
+    async function fetchLeetCodeStats() {
+        try {
+            // Update the profile link
+            document.querySelector('.achievement-link').href = `https://leetcode.com/u/${LEETCODE_USERNAME}`;
+
+            const response = await fetch(`https://leetcode-stats-api.herokuapp.com/${LEETCODE_USERNAME}`);
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            
+            // Update stats
+            document.getElementById('totalSolved').textContent = data.totalSolved || '0';
+            document.getElementById('easySolved').textContent = data.easySolved || '0';
+            document.getElementById('mediumSolved').textContent = data.mediumSolved || '0';
+            document.getElementById('hardSolved').textContent = data.hardSolved || '0';
+            
+            // Calculate progress percentage
+            const totalProblems = 3300; // Approximate total LeetCode problems
+            const progressPercent = Math.min((data.totalSolved / totalProblems) * 100, 100);
+            document.getElementById('progressBar').style.width = progressPercent + '%';
+            
+            // Update streak info
+            const streakText = `${data.totalSolved} problems solved • ${progressPercent.toFixed(1)}% progress`;
+            document.getElementById('streakInfo').textContent = streakText;
+        } catch (error) {
+            console.error('Error fetching LeetCode stats:', error);
+            document.getElementById('streakInfo').textContent = 'Unable to load stats. Please check username.';
+        }
+    }
+
+    // Fetch LeetCode stats on page load
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', fetchLeetCodeStats);
+    } else {
+        fetchLeetCodeStats();
+    }
+
+    // GitHub Stats Fetcher
+    const GITHUB_USERNAME = 'Vinay1727';
+
+    async function fetchGitHubStats() {
+        try {
+            // Update profile link
+            document.querySelector('.github-stats-card .achievement-link').href = `https://github.com/${GITHUB_USERNAME}`;
+
+            // Fetch user data for total repos
+            const userResponse = await fetch(`https://api.github.com/users/${GITHUB_USERNAME}`);
+            if (!userResponse.ok) throw new Error('User fetch failed');
+            
+            const userData = await userResponse.json();
+            document.getElementById('totalRepos').textContent = userData.public_repos || '0';
+
+            // Fetch repos to get the most recent one
+            const reposResponse = await fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=1`);
+            if (!reposResponse.ok) throw new Error('Repos fetch failed');
+            
+            const repos = await reposResponse.json();
+            if (repos.length > 0) {
+                const latestRepo = repos[0];
+                const projectLink = document.getElementById('recentProject');
+                projectLink.textContent = `📦 ${latestRepo.name}`;
+                projectLink.href = latestRepo.html_url;
+                projectLink.title = latestRepo.description || 'Latest project';
+            }
+        } catch (error) {
+            console.error('Error fetching GitHub stats:', error);
+            document.getElementById('recentProject').textContent = 'Unable to load repos';
+        }
+    }
+
+    // Fetch GitHub stats on page load
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', fetchGitHubStats);
+    } else {
+        fetchGitHubStats();
+    }
+</script>
+
+<!-- Portfolio marquee script: continuous smooth scrolling implementation -->
+<script>
+    (function() {
+        const track = document.getElementById('marqueeTrack');
+        if (!track) return;
+
+        const container = track.parentElement;
+        // Interpret the existing data attribute as per-item ms (how long one item width takes to scroll)
+        // Fallbacks: data-per-item-ms, data-interval-ms (legacy), default 3000ms per item
+        const perItemMs = (container && (parseInt(container.dataset.perItemMs, 10) || parseInt(container.dataset.intervalMs, 10))) || 3000;
+
+        let items = Array.from(track.querySelectorAll('.marquee-item'));
+        const originalCount = items.length;
+        if (originalCount === 0) return;
+
+        // Ensure clones appended for a seamless loop (append a full copy of originals)
+        function ensureClones() {
+            // remove extra clones if any
+            let current = Array.from(track.querySelectorAll('.marquee-item'));
+            while (current.length > originalCount) {
+                track.removeChild(track.lastElementChild);
+                current.pop();
+            }
+            // append clones
+            for (let i = 0; i < originalCount; i++) {
+                const clone = items[i].cloneNode(true);
+                track.appendChild(clone);
+            }
+            items = Array.from(track.querySelectorAll('.marquee-item'));
+        }
+
+        ensureClones();
+
+        // Build dynamic keyframes based on measured width of the original set
+        function applyContinuousAnimation() {
+            const gap = parseFloat(getComputedStyle(track).gap) || 0;
+            const first = items[0];
+            const itemWidth = first.offsetWidth + gap;
+            const originalWidth = Math.round(itemWidth * originalCount);
+
+            // duration: per-item ms * number of original items
+            const duration = Math.max(1000, perItemMs * originalCount);
+
+            // Remove previous dynamic style if present
+            let dyn = document.getElementById('marquee-dynamic-style');
+            if (dyn) dyn.parentNode.removeChild(dyn);
+
+            dyn = document.createElement('style');
+            dyn.id = 'marquee-dynamic-style';
+            dyn.innerHTML = `
+                @keyframes marqueeAnim {
+                    0% { transform: translateX(0); }
+                    100% { transform: translateX(-${originalWidth}px); }
+                }
+                .marquee-track.animate {
+                    animation: marqueeAnim ${duration}ms linear infinite;
+                    will-change: transform;
+                }
+            `;
+            document.head.appendChild(dyn);
+
+            // restart animation reliably
+            track.classList.remove('animate');
+            track.style.transform = 'translateX(0)';
+            void track.offsetWidth; // force reflow
+            track.classList.add('animate');
+        }
+
+        applyContinuousAnimation();
+
+        // Pause/resume on hover
+        container.addEventListener('mouseenter', () => { track.style.animationPlayState = 'paused'; });
+        container.addEventListener('mouseleave', () => { track.style.animationPlayState = 'running'; });
+
+        // Recompute on resize (debounced)
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                // recalc clones and animation to match new widths
+                items = Array.from(track.querySelectorAll('.marquee-item')).slice(0, originalCount);
+                ensureClones();
+                applyContinuousAnimation();
+            }, 120);
+        });
+    })();
+</script>
+
+<!-- Header animation initializer (only header elements) -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const headerName = document.querySelector('.header-name');
+        const headerRole = document.querySelector('.header-role');
+
+        // Show headers by default (visible on page load)
+        [headerName, headerRole].forEach(el => {
+            if (el) {
+                el.style.opacity = '1';
+                el.classList.add('float');
+                el.classList.remove('move-in-left', 'move-in-right', 'underline');
+            }
+        });
+
+        // Trigger header slide + float animation (used on nav click / hash change)
+        function triggerHeaderAnimation() {
+            if (!headerName) return;
+
+            // reset classes so the animation can retrigger
+            headerName.classList.remove('move-in-left', 'move-in-right', 'underline', 'float');
+            if (headerRole) headerRole.classList.remove('move-in-left', 'move-in-right', 'underline', 'float');
+
+            const dir = (Date.now() % 2 === 0) ? 'move-in-left' : 'move-in-right';
+
+            // small staged animation: name first, role slightly after
+            setTimeout(() => {
+                headerName.classList.add(dir);
+                headerName.classList.add('underline');
+                headerName.style.opacity = '1';
+
+                if (headerRole) {
+                    setTimeout(() => {
+                        headerRole.classList.add(dir);
+                        headerRole.style.opacity = '1';
+                    }, 120);
+                }
+
+                // after slide completes, start subtle float
+                setTimeout(() => {
+                    headerName.classList.add('float');
+                    if (headerRole) headerRole.classList.add('float');
+                }, 800);
+            }, 150);
+        }
+
+        // Attach trigger to navigation links (so animation runs when user navigates to another section)
+        document.querySelectorAll('.top-nav .nav-link').forEach(a => {
+            a.addEventListener('click', (e) => {
+                // Smooth-scroll to section, then trigger header animation after a short delay
+                const href = a.getAttribute('href');
+                if (href && href.startsWith('#')) {
+                    e.preventDefault();
+                    const targetId = href.slice(1);
+                    const targetEl = document.getElementById(targetId);
+                    const headerOffset = 90; // account for fixed header
+                    const top = targetEl ? Math.max(targetEl.offsetTop - headerOffset, 0) : 0;
+                    window.scrollTo({ top, behavior: 'smooth' });
+                    // Longer delay so scroll completes and animation is visible
+                    setTimeout(() => {
+                        // update URL hash without jumping
+                        history.replaceState(null, '', href);
+                        triggerHeaderAnimation();
+                    }, 650);
+                } else {
+                    // non-hash links: trigger animation after delay
+                    setTimeout(triggerHeaderAnimation, 650);
+                }
+            });
+        });
+
+        // Also trigger on hashchange (keyboard navigation / back/forward)
+        window.addEventListener('hashchange', () => setTimeout(triggerHeaderAnimation, 650));
+
+        // If page already has a hash on load (navigated directly), trigger once after a slightly longer delay
+        if (location.hash) setTimeout(triggerHeaderAnimation, 650);
+
+        // Observe section headers and achievement titles and alternate slide direction
+        let dirToggle = 0;
+        const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const moveClass = (dirToggle % 2 === 0) ? 'move-in-left' : 'move-in-right';
+                    entry.target.classList.add(moveClass);
+                    entry.target.classList.add('underline');
+                    dirToggle += 1;
+                    obs.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12 });
+
+        document.querySelectorAll('.section-header h2, .achievement-title').forEach(el => {
+            el.style.opacity = '0';
+            observer.observe(el);
+        });
+    });
+</script>
+
+<!-- Resume scroll initializer -->
+<script>
+    (function() {
+        const track = document.getElementById('resumeTrack');
+        if (!track) return;
+
+        const container = track.parentElement;
+        // original content (first child .resume-grid)
+        let grid = track.querySelector('.resume-grid');
+        if (!grid) return;
+
+        // Clone the grid to create a seamless vertical loop
+        function ensureLoop() {
+            // remove extra clones (keep first original + one clone)
+            const children = Array.from(track.children);
+            if (children.length > 1) {
+                // remove extras
+                while (track.children.length > 1) track.removeChild(track.lastElementChild);
+            }
+            const clone = grid.cloneNode(true);
+            track.appendChild(clone);
+        }
+
+        function applyAnimation() {
+            const originalHeight = grid.offsetHeight;
+            // If content fits, don't animate
+            if (originalHeight <= container.clientHeight) {
+                track.classList.add('no-scroll');
+                track.style.animation = '';
+                const dyn = document.getElementById('resume-dyn-style');
+                if (dyn) dyn.remove();
+                return;
+            }
+
+            const speedPxPerSec = 40; // pixels per second, adjust for faster/slower
+            const durationMs = Math.max(3000, (originalHeight / speedPxPerSec) * 1000);
+
+            // remove previous dynamic style if present
+            let dyn = document.getElementById('resume-dyn-style');
+            if (dyn) dyn.remove();
+
+            dyn = document.createElement('style');
+            dyn.id = 'resume-dyn-style';
+            dyn.innerHTML = `
+                @keyframes resumeScroll {
+                    0% { transform: translateY(0); }
+                    100% { transform: translateY(-${originalHeight}px); }
+                }
+                .resume-scroll-track.animate {
+                    animation: resumeScroll ${durationMs}ms linear infinite;
+                }
+            `;
+            document.head.appendChild(dyn);
+
+            // start animation
+            track.classList.remove('no-scroll');
+            // force reflow then add animate
+            track.style.transform = 'translateY(0)';
+            void track.offsetWidth;
+            track.classList.add('animate');
+        }
+
+        // init
+        ensureLoop();
+        applyAnimation();
+
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                // re-query grid and reapply
+                grid = track.querySelector('.resume-grid');
+                ensureLoop();
+                applyAnimation();
+            }, 150);
+        });
+    })();
+</script>
+
+<!-- Resume cards horizontal scroll initializer -->
+<script>
+    (function() {
+        const track = document.getElementById('resumeCardsTrack');
+        if (!track) return;
+
+        const container = track.parentElement;
+        const originalCards = Array.from(track.querySelectorAll('.resume-card-item'));
+        const originalCount = originalCards.length;
+
+        if (originalCount === 0) return;
+
+        // Clone cards for seamless loop
+        function ensureClones() {
+            // remove extra clones
+            let current = Array.from(track.querySelectorAll('.resume-card-item'));
+            while (current.length > originalCount) {
+                track.removeChild(track.lastElementChild);
+                current.pop();
+            }
+            // append clones
+            originalCards.forEach(card => {
+                const clone = card.cloneNode(true);
+                track.appendChild(clone);
+            });
+        }
+
+        function applyAnimation() {
+            const firstCard = track.querySelector('.resume-card-item');
+            const cardWidth = firstCard.offsetWidth;
+            const gap = 16; // from CSS gap
+            const itemTotalWidth = cardWidth + gap;
+            const originalWidth = itemTotalWidth * originalCount;
+
+            // If content fits in container, no animation
+            if (originalWidth <= container.offsetWidth) {
+                track.classList.add('no-scroll');
+                const dyn = document.getElementById('resume-cards-dyn-style');
+                if (dyn) dyn.remove();
+                return;
+            }
+
+            const speedPxPerSec = 60; // adjust for faster/slower scroll
+            const durationMs = Math.max(5000, (originalWidth / speedPxPerSec) * 1000);
+
+            // remove previous dynamic style
+            let dyn = document.getElementById('resume-cards-dyn-style');
+            if (dyn) dyn.remove();
+
+            dyn = document.createElement('style');
+            dyn.id = 'resume-cards-dyn-style';
+            dyn.innerHTML = `
+                @keyframes resumeCardsScroll {
+                    0% { transform: translateX(0); }
+                    100% { transform: translateX(-${originalWidth}px); }
+                }
+                .resume-cards-track.animate {
+                    animation: resumeCardsScroll ${durationMs}ms linear infinite;
+                    will-change: transform;
+                }
+            `;
+            document.head.appendChild(dyn);
+
+            // start animation
+            track.classList.remove('no-scroll');
+            track.style.transform = 'translateX(0)';
+            void track.offsetWidth; // force reflow
+            track.classList.add('animate');
+        }
+
+        // init
+        ensureClones();
+        applyAnimation();
+
+        // recalc on resize
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                ensureClones();
+                applyAnimation();
+            }, 150);
+        });
+    })();
+</script>
+
+<!-- AI Background Animation Initializer -->
+<script>
+    function createAIBackground() {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 1200 800');
+        svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+
+        const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+
+        // Gradient 1: Blue to Cyan
+        const grad1 = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
+        grad1.setAttribute('id', 'grad1');
+        grad1.setAttribute('x1', '0%');
+        grad1.setAttribute('y1', '0%');
+        grad1.setAttribute('x2', '100%');
+        grad1.setAttribute('y2', '100%');
+        const stop1a = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+        stop1a.setAttribute('offset', '0%');
+        stop1a.setAttribute('stop-color', '#0099ff');
+        stop1a.setAttribute('stop-opacity', '0.3');
+        const stop1b = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+        stop1b.setAttribute('offset', '100%');
+        stop1b.setAttribute('stop-color', '#00ffff');
+        stop1b.setAttribute('stop-opacity', '0.1');
+        grad1.appendChild(stop1a);
+        grad1.appendChild(stop1b);
+
+        // Gradient 2: Purple to Blue
+        const grad2 = document.createElementNS('http://www.w3.org/2000/svg', 'radialGradient');
+        grad2.setAttribute('id', 'grad2');
+        grad2.setAttribute('cx', '50%');
+        grad2.setAttribute('cy', '50%');
+        const stop2a = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+        stop2a.setAttribute('offset', '0%');
+        stop2a.setAttribute('stop-color', '#6600ff');
+        stop2a.setAttribute('stop-opacity', '0.4');
+        const stop2b = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+        stop2b.setAttribute('offset', '100%');
+        stop2b.setAttribute('stop-color', '#0033ff');
+        stop2b.setAttribute('stop-opacity', '0.05');
+        grad2.appendChild(stop2a);
+        grad2.appendChild(stop2b);
+
+        // Glow filter
+        const filter = document.createElementNS('http://www.w3.org/2000/svg', 'filter');
+        filter.setAttribute('id', 'glow');
+        const feGaussianBlur = document.createElementNS('http://www.w3.org/2000/svg', 'feGaussianBlur');
+        feGaussianBlur.setAttribute('stdDeviation', '3');
+        const feMerge = document.createElementNS('http://www.w3.org/2000/svg', 'feMerge');
+        const feMergeNode1 = document.createElementNS('http://www.w3.org/2000/svg', 'feMergeNode');
+        feMergeNode1.setAttribute('in', 'coloredBlur');
+        const feMergeNode2 = document.createElementNS('http://www.w3.org/2000/svg', 'feMergeNode');
+        feMergeNode2.setAttribute('in', 'SourceGraphic');
+        feMerge.appendChild(feMergeNode1);
+        feMerge.appendChild(feMergeNode2);
+        filter.appendChild(feGaussianBlur);
+        filter.appendChild(feMerge);
+
+        defs.appendChild(grad1);
+        defs.appendChild(grad2);
+        defs.appendChild(filter);
+        svg.appendChild(defs);
+
+        const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+        style.textContent = `
+            @keyframes flowLine { 0% { stroke-dashoffset: 100; opacity: 0.1; } 50% { opacity: 0.4; } 100% { stroke-dashoffset: -100; opacity: 0.1; } }
+            @keyframes floatNode { 0%, 100% { transform: translate(0, 0); } 33% { transform: translate(15px, -10px); } 66% { transform: translate(-10px, 15px); } }
+            @keyframes pulseGlow { 0%, 100% { r: 3; opacity: 0.6; } 50% { r: 5; opacity: 0.2; } }
+            @keyframes driftParticle { 0% { transform: translate(0, 0); opacity: 0.3; } 100% { transform: translate(30px, -50px); opacity: 0; } }
+            .flowing-line { animation: flowLine 8s linear infinite; stroke-dasharray: 100; }
+            .node { animation: floatNode 6s ease-in-out infinite; }
+            .glow-node { animation: pulseGlow 4s ease-in-out infinite; filter: url(#glow); }
+            .particle { animation: driftParticle 12s ease-out infinite; }
+        `;
+        svg.appendChild(style);
+
+        // Neural network lines
+        const lines = [
+            { x1: 50, y1: 150, x2: 1150, y2: 150 },
+            { x1: 50, y1: 400, x2: 1150, y2: 400 },
+            { x1: 50, y1: 650, x2: 1150, y2: 650 }
+        ];
+        lines.forEach((l, idx) => {
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', l.x1);
+            line.setAttribute('y1', l.y1);
+            line.setAttribute('x2', l.x2);
+            line.setAttribute('y2', l.y2);
+            line.setAttribute('stroke', 'url(#grad1)');
+            line.setAttribute('stroke-width', '2');
+            line.setAttribute('class', 'flowing-line');
+            line.style.animationDelay = (idx * 2) + 's';
+            svg.appendChild(line);
+        });
+
+        // Vertical lines
+        for (let i = 0; i < 5; i++) {
+            const x = 200 + i * 200;
+            const vline = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            vline.setAttribute('x1', x);
+            vline.setAttribute('y1', '150');
+            vline.setAttribute('x2', x + 30);
+            vline.setAttribute('y2', '400');
+            vline.setAttribute('stroke', 'url(#grad2)');
+            vline.setAttribute('stroke-width', '1.5');
+            vline.setAttribute('opacity', '0.3');
+            svg.appendChild(vline);
+
+            const vline2 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            vline2.setAttribute('x1', x + 30);
+            vline2.setAttribute('y1', '400');
+            vline2.setAttribute('x2', x);
+            vline2.setAttribute('y2', '650');
+            vline2.setAttribute('stroke', 'url(#grad2)');
+            vline2.setAttribute('stroke-width', '1.5');
+            vline2.setAttribute('opacity', '0.3');
+            svg.appendChild(vline2);
+        }
+
+        // Nodes and glows
+        const nodePositions = [
+            [200, 150], [400, 150], [600, 150], [800, 150], [1000, 150],
+            [200, 400], [400, 400], [600, 400], [800, 400], [1000, 400],
+            [200, 650], [400, 650], [600, 650], [800, 650], [1000, 650]
+        ];
+        nodePositions.forEach((pos, idx) => {
+            const node = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            node.setAttribute('cx', pos[0]);
+            node.setAttribute('cy', pos[1]);
+            node.setAttribute('r', '4');
+            node.setAttribute('fill', '#00ffff');
+            node.setAttribute('class', 'node');
+            node.style.animationDelay = (idx * 0.3) + 's';
+            svg.appendChild(node);
+
+            const glowNode = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            glowNode.setAttribute('cx', pos[0]);
+            glowNode.setAttribute('cy', pos[1]);
+            glowNode.setAttribute('r', '3');
+            glowNode.setAttribute('fill', '#6600ff');
+            glowNode.setAttribute('class', 'glow-node');
+            glowNode.style.animationDelay = (idx * 0.4) + 's';
+            svg.appendChild(glowNode);
+        });
+
+        // Particles
+        for (let i = 0; i < 12; i++) {
+            const particle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            particle.setAttribute('cx', Math.random() * 1200);
+            particle.setAttribute('cy', Math.random() * 800);
+            particle.setAttribute('r', '1.5');
+            particle.setAttribute('fill', '#00ffff');
+            particle.setAttribute('class', 'particle');
+            particle.style.animationDelay = (i * 1) + 's';
+            particle.style.animationDuration = (8 + Math.random() * 4) + 's';
+            svg.appendChild(particle);
+        }
+
+        // Background gradient circles
+        const bgCircle1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        bgCircle1.setAttribute('cx', '200');
+        bgCircle1.setAttribute('cy', '200');
+        bgCircle1.setAttribute('r', '300');
+        bgCircle1.setAttribute('fill', 'url(#grad2)');
+        bgCircle1.setAttribute('opacity', '0.15');
+        svg.appendChild(bgCircle1);
+
+        const bgCircle2 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        bgCircle2.setAttribute('cx', '1000');
+        bgCircle2.setAttribute('cy', '600');
+        bgCircle2.setAttribute('r', '350');
+        bgCircle2.setAttribute('fill', 'url(#grad1)');
+        bgCircle2.setAttribute('opacity', '0.1');
+        svg.appendChild(bgCircle2);
+
+        return svg;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const bgContainer = document.getElementById('aiBackgroundLayer');
+        if (bgContainer) {
+            const animationSVG = createAIBackground();
+            bgContainer.appendChild(animationSVG);
+        }
+    });
+</script>
+
+<!-- Image Carousel / Slider Initializer -->
+<script>
+    (function() {
+        const container = document.getElementById('carouselContainer');
+        const track = document.getElementById('carouselTrack');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const navContainer = document.getElementById('carouselNav');
+
+        if (!track || !container) return;
+
+        const slides = Array.from(track.querySelectorAll('.carousel-slide'));
+        const slideCount = slides.length;
+        let currentIndex = 0;
+        let autoPlayTimer = null;
+
+        // Create dot indicators
+        function createDots() {
+            for (let i = 0; i < slideCount; i++) {
+                const dot = document.createElement('button');
+                dot.className = 'carousel-dot';
+                if (i === 0) dot.classList.add('active');
+                dot.addEventListener('click', () => goToSlide(i));
+                navContainer.appendChild(dot);
+            }
+        }
+
+        // Update dots
+        function updateDots() {
+            const dots = navContainer.querySelectorAll('.carousel-dot');
+            dots.forEach((dot, idx) => {
+                dot.classList.toggle('active', idx === currentIndex);
+            });
+        }
+
+        // Go to specific slide
+        function goToSlide(index) {
+            currentIndex = (index + slideCount) % slideCount;
+            track.style.transform = `translateX(-${currentIndex * 100}%)`;
+            updateDots();
+            resetAutoPlay();
+        }
+
+        // Next slide
+        function nextSlide() {
+            goToSlide(currentIndex + 1);
+        }
+
+        // Prev slide
+        function prevSlide() {
+            goToSlide(currentIndex - 1);
+        }
+
+        // Auto-play
+        function autoPlay() {
+            autoPlayTimer = setInterval(() => {
+                nextSlide();
+            }, 5000); // Change slide every 5 seconds
+        }
+
+        function resetAutoPlay() {
+            clearInterval(autoPlayTimer);
+            autoPlay();
+        }
+
+        // Event listeners
+        nextBtn.addEventListener('click', nextSlide);
+        prevBtn.addEventListener('click', prevSlide);
+
+        // Pause on hover, resume on mouse leave
+        container.addEventListener('mouseenter', () => {
+            clearInterval(autoPlayTimer);
+        });
+        container.addEventListener('mouseleave', () => {
+            autoPlay();
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // Initialize
+        createDots();
+        autoPlay();
+    })();
+</script>
+
+<!-- Portfolio cards horizontal scroll initializer -->
+<script>
+    (function() {
+        const track = document.getElementById('portfolioCardsTrack');
+        if (!track) return;
+
+        const container = track.parentElement;
+        const originalCards = Array.from(track.querySelectorAll('.portfolio-card'));
+        const originalCount = originalCards.length;
+
+        if (originalCount === 0) return;
+
+        // Clone cards for seamless loop
+        function ensureClones() {
+            // remove extra clones
+            let current = Array.from(track.querySelectorAll('.portfolio-card'));
+            while (current.length > originalCount) {
+                track.removeChild(track.lastElementChild);
+                current.pop();
+            }
+            // append clones
+            originalCards.forEach(card => {
+                const clone = card.cloneNode(true);
+                track.appendChild(clone);
+            });
+        }
+
+        function applyAnimation() {
+            const firstCard = track.querySelector('.portfolio-card');
+            const cardWidth = firstCard.offsetWidth;
+            const gap = 16; // from CSS gap
+            const itemTotalWidth = cardWidth + gap;
+            const originalWidth = itemTotalWidth * originalCount;
+
+            // If content fits in container, no animation
+            if (originalWidth <= container.offsetWidth) {
+                track.classList.add('no-scroll');
+                const dyn = document.getElementById('portfolio-cards-dyn-style');
+                if (dyn) dyn.remove();
+                return;
+            }
+
+            const speedPxPerSec = 60; // adjust for faster/slower scroll
+            const durationMs = Math.max(5000, (originalWidth / speedPxPerSec) * 1000);
+
+            // remove previous dynamic style
+            let dyn = document.getElementById('portfolio-cards-dyn-style');
+            if (dyn) dyn.remove();
+
+            dyn = document.createElement('style');
+            dyn.id = 'portfolio-cards-dyn-style';
+            dyn.innerHTML = `
+                @keyframes portfolioCardsScroll {
+                    0% { transform: translateX(0); }
+                    100% { transform: translateX(-${originalWidth}px); }
+                }
+                .portfolio-cards-track.animate {
+                    animation: portfolioCardsScroll ${durationMs}ms linear infinite;
+                    will-change: transform;
+                }
+            `;
+            document.head.appendChild(dyn);
+
+            // start animation
+            track.classList.remove('no-scroll');
+            track.style.transform = 'translateX(0)';
+            void track.offsetWidth; // force reflow
+            track.classList.add('animate');
+        }
+
+        // init
+        ensureClones();
+        applyAnimation();
+
+        // recalc on resize
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                ensureClones();
+                applyAnimation();
+            }, 150);
+        });
+    })();
+</script>
+
+<!-- Mobile navigation: toggle, auto-close on link click / outside click / resize -->
+<script>
+    (function() {
+        const nav = document.querySelector('.top-nav');
+        const toggle = document.getElementById('navToggle');
+        if (!nav || !toggle) return;
+
+        function setOpen(open) {
+            if (open) {
+                nav.classList.add('open');
+                toggle.setAttribute('aria-expanded', 'true');
+            } else {
+                nav.classList.remove('open');
+                toggle.setAttribute('aria-expanded', 'false');
+            }
+        }
+
+        toggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setOpen(!nav.classList.contains('open'));
+        });
+
+        // Close when clicking a nav link (mobile)
+        nav.querySelectorAll('.nav-link').forEach(a => {
+            a.addEventListener('click', () => {
+                // small delay so scroll/navigation starts before collapsing
+                setTimeout(() => setOpen(false), 120);
+            });
+        });
+
+        // Click outside closes nav
+        document.addEventListener('click', (e) => {
+            if (!nav.classList.contains('open')) return;
+            const withinNav = nav.contains(e.target) || toggle.contains(e.target);
+            if (!withinNav) setOpen(false);
+        }, { capture: true });
+
+        // Close nav on Esc
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') setOpen(false);
+        });
+
+        // Ensure nav closes when switching to desktop width
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 900 && nav.classList.contains('open')) {
+                setOpen(false);
+            }
+        });
+    })();
+</script>
+
+</body>
+</html>
